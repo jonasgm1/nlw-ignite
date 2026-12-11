@@ -1,30 +1,15 @@
-import Fastify from 'fastify'
-import cors from '@fastify/cors'
-import { ZodError } from 'zod'
-import { appRoutes } from './routes'
+import 'dotenv/config'
+import { buildApp } from './app'
+import { env } from './env'
 
-const app = Fastify()
-
-app.register(cors)
-app.register(appRoutes)
-
-app.setErrorHandler((error, _request, reply) => {
-  if (error instanceof ZodError) {
-    return reply.status(400).send({ message: 'Validation error.', issues: error.format() })
-  }
-
-  console.error(error)
-  return reply.status(500).send({ message: 'Internal server error.' })
-})
-
-const port = Number(process.env.PORT ?? 3333)
+const app = buildApp({ logger: { level: env.LOG_LEVEL } })
 
 app
-  .listen({ port, host: '0.0.0.0' })
+  .listen({ host: env.HOST, port: env.PORT })
   .then(() => {
-    console.log(`HTTP server running on http://localhost:${port}`)
+    app.log.info(`Constância API rodando em http://localhost:${env.PORT}`)
   })
-  .catch((err) => {
-    console.error(err)
+  .catch((error) => {
+    app.log.error(error)
     process.exit(1)
   })

@@ -1,0 +1,61 @@
+# Coleção de requisições para a extensão REST Client (VS Code).
+# Clique em "Send Request" acima de cada bloco.
+
+@baseUrl = http://localhost:{{$dotenv PORT}}
+@habitId = COLE_UM_ID_AQUI
+
+### Saúde
+GET {{baseUrl}}/health
+
+### Listar hábitos
+GET {{baseUrl}}/habits
+
+### Criar hábito
+POST {{baseUrl}}/habits
+Content-Type: application/json
+
+{
+  "title": "Treinar",
+  "weekDays": [1, 3, 5]
+}
+
+### Detalhar hábito
+GET {{baseUrl}}/habits/{{habitId}}
+
+### Editar hábito
+PUT {{baseUrl}}/habits/{{habitId}}
+Content-Type: application/json
+
+{
+  "title": "Treinar 30 minutos",
+  "weekDays": [1, 2, 3, 4, 5]
+}
+
+### Marcar/desmarcar hoje
+PATCH {{baseUrl}}/habits/{{habitId}}/toggle
+
+### Marcar/desmarcar uma data passada
+PATCH {{baseUrl}}/habits/{{habitId}}/toggle
+Content-Type: application/json
+
+{
+  "date": "2026-12-09"
+}
+
+### Excluir hábito
+DELETE {{baseUrl}}/habits/{{habitId}}
+
+### Dia de hoje
+GET {{baseUrl}}/day
+
+### Dia específico
+GET {{baseUrl}}/day?date=2026-12-09
+
+### Resumo completo
+GET {{baseUrl}}/summary
+
+### Resumo de um período
+GET {{baseUrl}}/summary?from=2026-12-01&to=2026-12-31
+
+### Estatísticas
+GET {{baseUrl}}/stats

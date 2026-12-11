@@ -1,23 +1,35 @@
 {
-  "name": "ignite",
-  "version": "1.0.0",
-  "description": "Backend do app de hábitos (NLW Setup): Fastify + Prisma + SQLite",
+  "name": "constancia-api",
+  "version": "2.0.0",
+  "description": "Constância — API para acompanhar hábitos diários, com sequências e estatísticas (Fastify + Prisma + SQLite)",
   "main": "src/server.ts",
   "scripts": {
     "dev": "tsx watch src/server.ts",
     "start": "tsx src/server.ts",
+    "test": "vitest run",
+    "test:watch": "vitest",
     "typecheck": "tsc --noEmit",
+    "check": "npm run typecheck && npm test",
     "db:migrate": "prisma migrate dev",
     "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force",
     "db:studio": "prisma studio"
   },
-  "keywords": [],
-  "author": "",
+  "keywords": [
+    "habitos",
+    "habit-tracker",
+    "fastify",
+    "prisma",
+    "sqlite",
+    "typescript"
+  ],
+  "author": "Jonas Lucas",
   "license": "ISC",
   "dependencies": {
     "@fastify/cors": "^8.5.0",
     "@prisma/client": "^4.9.0",
     "dayjs": "^1.11.23",
+    "dotenv": "^16.6.1",
     "fastify": "^4.12.0",
     "zod": "^3.25.76"
   },
@@ -25,9 +37,13 @@
     "@types/node": "^18.19.130",
     "prisma": "^4.9.0",
     "tsx": "^3.12.2",
-    "typescript": "^4.9.4"
+    "typescript": "^4.9.4",
+    "vitest": "^1.6.1"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"
+  },
+  "engines": {
+    "node": ">=18"
   }
 }

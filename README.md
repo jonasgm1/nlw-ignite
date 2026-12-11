@@ -1,23 +1,42 @@
-# NLW Setup — Backend do app de hábitos
+# Constância 🔥
 
-API HTTP de um rastreador de hábitos, feita na trilha Ignite do NLW Setup.
-Você cadastra hábitos, escolhe em quais dias da semana eles valem, marca o que
-completou no dia e consulta um resumo do seu progresso.
+**API para acompanhar hábitos diários**: você cadastra hábitos, escolhe em que
+dias da semana cada um vale, marca o que fez e acompanha sua **sequência de dias
+perfeitos**, seu recorde e sua taxa de conclusão.
 
-**Tecnologias:** Node.js, TypeScript, [Fastify](https://fastify.dev),
-[Prisma](https://www.prisma.io) (SQLite), [Zod](https://zod.dev) e
-[Day.js](https://day.js.org).
+Projeto de **Jonas Lucas**. Nasceu de um exercício do NLW Setup (Rocketseat) e
+foi reescrito com regras de negócio, rotas e testes próprios — veja
+[o que mudou](CHANGELOG.md).
+
+| | |
+|---|---|
+| **Linguagem** | TypeScript (Node.js 18+) |
+| **Servidor** | [Fastify](https://fastify.dev) |
+| **Banco** | [Prisma](https://www.prisma.io) + SQLite (um arquivo local, sem instalar nada) |
+| **Validação** | [Zod](https://zod.dev) |
+| **Testes** | [Vitest](https://vitest.dev) |
+
+## Funcionalidades
+
+- CRUD completo de hábitos (criar, listar, detalhar, editar, excluir).
+- Marcar/desmarcar um hábito como feito **hoje ou em um dia passado** (esqueceu de marcar ontem? sem problema).
+- Visão do dia: o que estava programado e o que foi feito.
+- Resumo por dia, com filtro de período — pronto para desenhar um mapa de calor.
+- Estatísticas: **sequência atual**, **maior sequência**, dias perfeitos e taxa de conclusão.
+- Regras que evitam dados incoerentes: não dá para completar no futuro, antes de o hábito existir ou num dia da semana fora da programação.
+- Datas no formato `YYYY-MM-DD` com fuso configurável — sem "dia que escorrega" por causa de UTC.
+- Mensagens de erro em português e respostas de erro padronizadas.
 
 ---
 
-## Passo a passo para rodar o projeto
+## Passo a passo para rodar
 
-### 1. Instale os pré-requisitos
+### 1. Pré-requisitos
 
-- **Node.js 18 ou mais recente** (inclui o `npm`). Baixe em <https://nodejs.org>.
-- **Git**.
+- **Node.js 18 ou mais recente** (vem com o `npm`) — <https://nodejs.org>
+- **Git**
 
-Confira no terminal:
+Confira as versões:
 
 ```bash
 node -v
@@ -27,10 +46,7 @@ node -v
 npm -v
 ```
 
-> Não é preciso instalar banco de dados: o projeto usa **SQLite**, que é só um
-> arquivo (`prisma/dev.db`) criado automaticamente.
-
-### 2. Clone o repositório e entre na pasta
+### 2. Baixe o projeto
 
 ```bash
 git clone https://github.com/jonasgm1/nlw-ignite.git
@@ -46,157 +62,176 @@ cd nlw-ignite
 npm install
 ```
 
-### 4. Configure as variáveis de ambiente
+### 4. Configure o ambiente
 
-O arquivo `.env` precisa existir na raiz com a URL do banco. Se ele não
-estiver lá, crie-o com este conteúdo:
+Copie o arquivo de exemplo (se o `.env` já existir, pode pular):
 
-```env
-DATABASE_URL="file:./dev.db"
+```bash
+cp .env.example .env
 ```
 
-Opcionalmente, defina `PORT` para mudar a porta do servidor (padrão: `3333`).
+Abra o `.env` e ajuste se quiser:
+
+| Variável | Padrão | Para que serve |
+|---|---|---|
+| `DATABASE_URL` | `file:./dev.db` | Onde fica o banco SQLite (relativo à pasta `prisma/`). |
+| `TZ` | `America/Sao_Paulo` | Fuso usado para decidir que dia é "hoje". **Use o seu.** |
+| `HOST` | `0.0.0.0` | Endereço em que o servidor escuta. |
+| `PORT` | `3333` | Porta do servidor. |
+| `LOG_LEVEL` | `info` | Quantidade de log (`silent` desliga). |
 
 ### 5. Crie o banco de dados
-
-Este comando aplica as migrations da pasta `prisma/migrations`, cria o arquivo
-`prisma/dev.db` e gera o Prisma Client:
 
 ```bash
 npm run db:migrate
 ```
 
-> Na primeira execução o Prisma também roda o seed automaticamente.
+Isso cria o arquivo `prisma/dev.db`, aplica as migrations e, na primeira vez,
+já popula o banco com dados de exemplo (3 hábitos e 30 dias de histórico).
 
-### 6. (Opcional) Popule o banco com dados de exemplo
+### 6. (Opcional) Recarregue os dados de exemplo
 
-Cria três hábitos e alguns dias completados. **Atenção:** apaga os dados que
-já existirem no banco.
+> ⚠️ Apaga tudo o que estiver no banco.
 
 ```bash
 npm run db:seed
 ```
 
-### 7. Inicie o servidor
+### 7. Rode os testes
+
+Os testes usam um banco separado (`prisma/test.db`), então seus dados ficam intactos.
+
+```bash
+npm run check
+```
+
+O esperado é o TypeScript sem erros e todos os testes passando.
+
+### 8. Inicie o servidor
 
 ```bash
 npm run dev
 ```
 
-Você deve ver `HTTP server running on http://localhost:3333`. O modo `dev`
-reinicia sozinho quando um arquivo é salvo. Para rodar sem recarregamento
-automático, use `npm start`.
+O log mostra `Constância API rodando em http://localhost:3333`. O modo `dev`
+reinicia sozinho a cada arquivo salvo; para rodar sem isso, use `npm start`.
 
-### 8. Teste a API
+### 9. Use a API
 
-Com o servidor rodando, abra outro terminal e experimente:
-
-```bash
-curl -X POST http://localhost:3333/habits -H "Content-Type: application/json" -d '{"title": "Beber 2L de água", "weekDays": [0, 1, 2, 3, 4, 5, 6]}'
-```
+Em outro terminal, confira se está no ar:
 
 ```bash
-curl "http://localhost:3333/day?date=2026-12-11T12:00:00.000Z"
+curl http://localhost:3333/health
 ```
+
+Crie um hábito para segunda, quarta e sexta:
 
 ```bash
-curl http://localhost:3333/summary
+curl -X POST http://localhost:3333/habits -H "Content-Type: application/json" -d '{"title": "Treinar", "weekDays": [1, 3, 5]}'
 ```
 
-Para marcar/desmarcar um hábito como feito hoje, pegue o `id` retornado em
-`/day` e rode:
+Veja o que está programado para hoje (copie um `id` da resposta):
+
+```bash
+curl http://localhost:3333/day
+```
+
+Marque o hábito como feito hoje:
 
 ```bash
 curl -X PATCH http://localhost:3333/habits/COLE_O_ID_AQUI/toggle
 ```
 
-Para ver e editar os dados num painel visual, rode `npm run db:studio`.
+Veja suas estatísticas:
+
+```bash
+curl http://localhost:3333/stats
+```
+
+> 💡 Usa VS Code? Instale a extensão **REST Client** e abra [`requests.http`](requests.http):
+> todas as rotas estão lá, prontas para clicar em *Send Request*.
+> Para ver e editar os dados num painel visual: `npm run db:studio`.
 
 ---
 
-## Rotas da API
+## Rotas
 
-| Método  | Rota                  | O que faz                                                          |
-| ------- | --------------------- | ------------------------------------------------------------------ |
-| `POST`  | `/habits`             | Cria um hábito. Resposta `201`.                                    |
-| `GET`   | `/day?date=<ISO>`     | Lista os hábitos possíveis na data e os que foram completados.     |
-| `PATCH` | `/habits/:id/toggle`  | Marca ou desmarca o hábito como completo **hoje**. Resposta `204`. |
-| `GET`   | `/summary`            | Para cada dia registrado: hábitos possíveis (`amount`) e completados (`completed`). |
+| Método | Rota | Descrição |
+|---|---|---|
+| `GET` | `/health` | Verifica se a API está no ar. |
+| `GET` | `/habits` | Lista os hábitos. |
+| `GET` | `/habits/:id` | Detalha um hábito. |
+| `POST` | `/habits` | Cria um hábito (vale a partir de hoje). |
+| `PUT` | `/habits/:id` | Edita título e/ou dias da semana. |
+| `DELETE` | `/habits/:id` | Exclui o hábito e o histórico dele. |
+| `PATCH` | `/habits/:id/toggle` | Marca/desmarca como feito (hoje ou `{ "date": "YYYY-MM-DD" }`). |
+| `GET` | `/day?date=YYYY-MM-DD` | Hábitos programados e feitos no dia (padrão: hoje). |
+| `GET` | `/summary?from=&to=` | Feitos × programados por dia, com período opcional. |
+| `GET` | `/stats` | Sequência atual, recorde, dias perfeitos e taxa de conclusão. |
 
-### `POST /habits`
+Exemplos de requisição e resposta, códigos de erro e regras de cada rota estão em
+**[docs/API.md](docs/API.md)**. As decisões de projeto (datas, sequências,
+organização do código) estão em **[docs/ARQUITETURA.md](docs/ARQUITETURA.md)**.
 
-```json
-{
-  "title": "Exercitar-se",
-  "weekDays": [1, 3, 5]
-}
-```
+## Scripts
 
-`weekDays` usa `0` = domingo, `1` = segunda … `6` = sábado.
-
-### `GET /day?date=2026-12-11T12:00:00.000Z`
-
-```json
-{
-  "possibleHabits": [
-    { "id": "…", "title": "Beber 2L de água", "created_at": "2026-12-01T00:00:00.000Z" }
-  ],
-  "completedHabits": ["…"]
-}
-```
-
-### `GET /summary`
-
-```json
-[
-  { "id": "…", "date": "2026-12-10T00:00:00.000Z", "completed": 1, "amount": 2 }
-]
-```
-
-### Erros
-
-- Dados inválidos (ex.: `title` vazio ou sem `weekDays`) → `400` com os detalhes da validação.
-- Hábito inexistente no `toggle` → `404`.
-
----
-
-## Scripts disponíveis
-
-| Comando              | Descrição                                        |
-| -------------------- | ------------------------------------------------ |
-| `npm run dev`        | Servidor em modo desenvolvimento (recarrega sozinho). |
-| `npm start`          | Servidor sem recarregamento automático.          |
-| `npm run typecheck`  | Verifica os tipos do TypeScript.                 |
+| Comando | O que faz |
+|---|---|
+| `npm run dev` | Servidor em modo desenvolvimento (recarrega sozinho). |
+| `npm start` | Servidor sem recarregamento. |
+| `npm test` | Roda os testes uma vez. |
+| `npm run test:watch` | Testes em modo observação. |
+| `npm run typecheck` | Verifica os tipos do TypeScript. |
+| `npm run check` | `typecheck` + `test` — rode antes de cada commit. |
 | `npm run db:migrate` | Cria/atualiza o banco a partir do `schema.prisma`. |
-| `npm run db:seed`    | Popula o banco com dados de exemplo.             |
-| `npm run db:studio`  | Abre o Prisma Studio no navegador.               |
+| `npm run db:seed` | Recria os dados de exemplo (apaga os atuais). |
+| `npm run db:reset` | Apaga o banco, reaplica as migrations e roda o seed. |
+| `npm run db:studio` | Abre o Prisma Studio no navegador. |
 
 ## Estrutura
 
 ```
 prisma/
-  schema.prisma   # modelos: Habit, HabitWeekDays, Day, DayHabit
-  migrations/     # histórico do banco
-  seed.ts         # dados de exemplo
+  schema.prisma        modelos: Habit, HabitWeekDays, Day, DayHabit
+  migrations/          histórico de alterações do banco
+  seed.ts              dados de exemplo
 src/
-  server.ts       # cria o servidor Fastify, CORS e tratamento de erros
-  routes.ts       # rotas da API
-  lib/prisma.ts   # conexão com o banco
+  server.ts            ponto de entrada: carrega o .env e abre a porta
+  app.ts               monta o Fastify: CORS, rotas e tratamento de erros
+  env.ts               valida as variáveis de ambiente
+  errors.ts            erros de negócio (AppError, NotFoundError)
+  lib/dates.ts         convenção de datas (YYYY-MM-DD, fuso, dia da semana)
+  lib/prisma.ts        conexão com o banco
+  routes/habits.ts     rotas de hábitos e do toggle
+  routes/days.ts       /day, /summary e /stats
+  services/habits.ts   regras e formatação de hábitos
+  services/progress.ts resumo e cálculo de sequências
+test/                  testes de ponta a ponta das rotas (Vitest)
+docs/                  documentação detalhada
+requests.http          coleção de requisições para o REST Client
 ```
 
 ## Problemas comuns
 
-- **`Environment variable not found: DATABASE_URL`** → falta o arquivo `.env` (passo 4).
-- **`The table main.habits does not exist`** → rode `npm run db:migrate` (passo 5).
-- **`EADDRINUSE: address already in use :::3333`** → a porta está ocupada; feche o
-  outro processo ou rode com outra porta: `PORT=3334 npm run dev`.
-- **Quero zerar o banco** → `npx prisma migrate reset` (apaga tudo e roda o seed).
+| Sintoma | Solução |
+|---|---|
+| `Environment variable not found: DATABASE_URL` | Falta o `.env` — passo 4. |
+| `The table main.habits does not exist` | Rode `npm run db:migrate` — passo 5. |
+| `EADDRINUSE: address already in use :::3333` | Porta ocupada: feche o outro processo ou rode `PORT=3334 npm run dev`. |
+| "Hoje" aparece como ontem ou amanhã | Ajuste `TZ` no `.env` para o seu fuso e reinicie o servidor. |
+| `Este hábito não está programado para esta data.` | O dia da semana não está nos `weekDays` do hábito, ou a data é anterior à criação dele. |
+| Quero começar do zero | `npm run db:reset` |
 
-## Validação
+## Contribuindo
 
-Não há CI neste repositório (o GitHub Actions está desativado de propósito).
-Antes de enviar mudanças, rode localmente:
+1. Crie um branch a partir do `main`.
+2. Faça a alteração e, se mexer no banco, rode `npm run db:migrate -- --name descricao_da_mudanca`.
+3. Rode `npm run check` e garanta que tudo passa.
+4. Registre a mudança no [CHANGELOG.md](CHANGELOG.md) e abra o pull request.
 
-```bash
-npm run typecheck
-```
+> Este repositório **não usa GitHub Actions** (desativado de propósito para não
+> consumir a cota). Toda verificação é feita localmente com `npm run check`.
+
+## Licença
+
+ISC © Jonas Lucas

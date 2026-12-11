@@ -5,3 +5,7 @@ node_modules
 # Banco de dados local do SQLite
 prisma/*.db
 prisma/*.db-journal
+
+# Banco de testes
+test.db
+test.db-journal
